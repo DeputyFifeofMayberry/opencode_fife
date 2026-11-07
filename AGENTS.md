@@ -130,3 +130,22 @@ Use clear, concise language for an analytically strong user without assuming sof
 - Plain, direct, concise replies, docs, and commit messages. No filler, staged openers, em-dash chains, or contrived contrasts. Explain jargon once for nondevelopers, without talking down. Never invent facts or certainty.
 - **Complete** = acceptance criteria met + applicable verification passed. Implementation finished but checks unrun → **Complete (unverified)**; otherwise **Partial** or **Blocked**. Separate attempted work from confirmed results.
 - **Final task report** (usually <=120 words; expand only for material complexity/risk): **Status** — Complete / Complete (unverified) / Partial / Blocked; **Done** — 1–3 meaningful outcomes; **Verified** — checks actually run + results, noting material gaps; **Pending** — open issues/risks/decisions, else "None"; **Next** — highest-value next action + owner, else "None"; **Git** — file/branch/commit/PR state + skipped checks. Lead with the outcome; use for task completion only, not progress updates.
+
+## Skill routing
+
+When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
+
+Key routing rules:
+- Product ideas/brainstorming → invoke /office-hours
+- Strategy/scope → invoke /plan-ceo-review
+- Architecture → invoke /autoplan
+- Design system/plan review → invoke /design-consultation or /plan-design-review
+- Full review pipeline → invoke /autoplan
+- Bugs/errors → fix them directly: one read-only check of the cause, or a focused failing test first when the cause is unclear; then fix it and run that test
+- QA/testing site behavior → invoke /qa or /qa-only
+- Code review/diff check → invoke /review
+- Visual polish → invoke /design-review
+- Ship/deploy/PR → invoke /ship (merge + deploy: the user types /land-and-deploy)
+- Save progress → invoke /context-save
+- Resume context → invoke /context-restore
+- Author a backlog-ready spec/issue → invoke /spec
