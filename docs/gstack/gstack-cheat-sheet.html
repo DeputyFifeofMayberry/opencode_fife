@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>gstack — The Practical Field Guide</title>
+<style>
+:root{--ink:#17263c;--muted:#58697e;--line:#dde5ed;--paper:#fff;--back:#eef2f6;--navy:#132840;--blue:#255eac;--bluewash:#edf4fc;--teal:#087a72;--tealwash:#ebf7f4;--amber:#b06e13;--amberwash:#fff6e7;--slatewash:#f3f6f9;--purple:#7356a8;--purplewash:#f4effa;--radius:12px;--shadow:0 16px 50px rgba(13,33,56,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--back);color:var(--ink);font:15px/1.42 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}button{cursor:pointer}
+a{color:#275a96;text-underline-offset:2px}
+:focus-visible{outline:3px solid #54a8ee;outline-offset:3px}
+.appbar{position:sticky;z-index:20;top:0;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px max(calc((100vw - 1190px)/2),24px);background:rgba(246,248,250,.94);backdrop-filter:blur(16px);border-bottom:1px solid #dbe4ed}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:780;color:#152840;letter-spacing:-.025em}.brandmark{width:29px;height:29px;border-radius:9px;background:#152b45;color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:-.05em}.brand small{font-size:11px;color:#7c8b9e;font-weight:650;letter-spacing:.02em;margin-left:2px}
+.nav{display:flex;gap:6px;padding:4px;border:1px solid #dce5ed;border-radius:11px;background:#edf1f5}.nav button{background:transparent;border:none;color:#617187;font-size:12px;font-weight:730;padding:7px 13px;border-radius:8px}.nav button[aria-current=page]{background:white;color:var(--navy);box-shadow:0 2px 8px #18293e16}
+.tools{display:flex;align-items:center;gap:7px}.utility{background:#fff;border:1px solid #d4dfe9;border-radius:8px;padding:8px 11px;display:flex;align-items:center;gap:6px;color:#263d56;font-size:12px;font-weight:750}.utility.primary{background:var(--navy);color:white;border-color:var(--navy)}.utility:hover{filter:brightness(.96)}
+.main{padding:28px 20px 60px}.page{display:none;position:relative;max-width:1190px;margin:0 auto;background:var(--paper);border:1px solid #e0e5ec;box-shadow:var(--shadow);border-radius:15px;min-height:790px;padding:38px 46px 29px;overflow:hidden}.page.active{display:block}
+.page:before{content:"";position:absolute;right:-110px;top:-170px;width:410px;height:410px;border-radius:50%;background:radial-gradient(circle,#dceef75a,transparent 67%);pointer-events:none}
+.eyebrow{display:flex;gap:9px;align-items:center;text-transform:uppercase;letter-spacing:.145em;font-size:10px;font-weight:840;color:#557089}.eyebrow .bar{width:20px;height:2px;background:#287e9d}
+h1{font-weight:820;letter-spacing:-.058em;font-size:37px;line-height:1.12;margin:10px 0 9px;color:#10263e}h2{font-size:17px;line-height:1.2;letter-spacing:-.025em;margin:0;font-weight:795}h3{font-size:13px;margin:0;letter-spacing:-.01em;font-weight:800}
+.lede{font-size:14px;color:#53677c;max-width:810px;margin:0;line-height:1.55}.lede strong{color:#20374d}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.micro{font-size:11px;color:#748498;font-weight:600}
+.header-sep{height:1px;background:#e5eaf0;margin:21px 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}.legend span,.flag{font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.09em;padding:5px 8px;border-radius:5px}.flag.core{color:#1d6c64;background:#e3f3f0}.flag.optional{color:#8b6822;background:#fcf0d8}.flag.release{color:#315c97;background:#e7eef9}
+.core-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.stack{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:white}.stack .stack-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line)}.stack .stack-head small{font-size:10px;letter-spacing:.12em;font-weight:850;text-transform:uppercase}.stack.think .stack-head{background:#eef4ff;color:#315f9d}.stack.check .stack-head{background:#eaf8f6;color:#14766d}.stack.deliver .stack-head{background:#fff4e4;color:#9c651d}
+.command-row{display:grid;grid-template-columns:minmax(0,108px) 1fr;gap:10px;padding:11px 13px;border-bottom:1px solid #eef1f5;align-items:start;min-height:72px}.command-row:last-child{border-bottom:0}.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:-.04em;white-space:nowrap;font-weight:770;color:#234b77;border:1px solid #cfe0ee;background:#f4f9fd;border-radius:6px;padding:5px 7px;display:inline-flex;align-items:center;justify-content:center}.cmd:hover{background:#dfefff}.cmd.dark{color:#fff;background:#294b6b;border-color:#294b6b}.command-row p{font-size:12.3px;line-height:1.37;color:#536479;margin:0}.command-row b{color:#25354a}
+.core-foot{padding:10px 13px;background:#f7f9fb;font-size:11px;color:#617286;min-height:54px;border-top:1px solid #eef2f5}
+.route-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.route{border:1px solid #dce4ec;border-radius:10px;padding:13px 14px;background:#f9fbfd}.route-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}.num{border-radius:6px;background:#dfeaf4;color:#31536b;font-weight:850;font-size:11px;width:23px;height:23px;display:grid;place-items:center;flex:0 0 auto}.route h3{font-size:13px}.route .steps{font-size:12px;font-weight:750;color:#244762;line-height:1.6}.route .steps .arrow{font-weight:400;color:#8a9bae;padding:0 3px}.route p{font-size:11px;color:#718096;margin:7px 0 0;line-height:1.35}
+.callout{display:flex;gap:12px;align-items:start;background:linear-gradient(110deg,#edf4fc,#f7fafc);border-left:3px solid #478cb5;border-radius:7px;padding:10px 13px}.callout strong{font-size:12px}.callout p{font-size:11.3px;color:#5b6b7f;margin:2px 0 0}
+.footer{border-top:1px solid #e8edf1;display:flex;align-items:center;justify-content:space-between;gap:16px;position:static;margin-top:22px;padding-top:11px;font-size:10px;color:#7b8895}.footer .sources a{color:#507296;font-weight:650}.page-no{font-weight:850;letter-spacing:.06em;color:#516a80}
+/* page 2 flow diagram */
+.diagram-intro{margin-bottom:17px}.diagram-intro h1{font-size:34px}
+.diagram-kicker{display:flex;align-items:center;gap:10px;color:#4b6379;font-size:11px;font-weight:820;text-transform:uppercase;letter-spacing:.12em;margin:15px 0 7px}.diagram-kicker:after{content:"";height:1px;background:#dbe5ed;flex:1}
+.branch-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.branch{border:1px solid #d9e4ec;background:#fbfdff;border-radius:11px;overflow:hidden;position:relative}.branch-title{padding:12px 12px 10px;min-height:78px;background:#f1f6fa;border-bottom:1px solid #e1e8ee;display:flex;gap:9px;align-items:flex-start}.branch:nth-child(1) .branch-title{background:#f2f0fa}.branch:nth-child(2) .branch-title{background:#eef5ff}.branch:nth-child(3) .branch-title{background:#fff7e9}.branch:nth-child(4) .branch-title{background:#edf8f5}
+.branch-id{flex:0 0 27px;height:27px;border:1px solid #dce4ed;background:white;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:850;color:#607b8b}.branch-title h3{font-size:14px;margin:0 0 2px}.branch-title p{font-size:11px;color:#617286;margin:0;line-height:1.3}
+.branch-body{padding:10px 11px;display:flex;flex-direction:column;align-items:stretch;min-height:186px}.node{border:1px solid #c8d9e7;background:#fff;border-radius:7px;padding:9px 10px;text-align:center;font-size:12px;font-weight:800;color:#1f4568;line-height:1.25}.node.simple{background:#f6f8fb;border-color:#dce4eb;color:#33485f}.node.feature{background:#f2edfd;border-color:#e3d8f6;color:#695292}.node.fix{background:#fff7e8;border-color:#eddbbb;color:#936321}.node.teal{background:#eaf7f5;border-color:#c5e7e0;color:#176e63}.node small{display:block;font-size:10px;font-weight:600;color:#647487;line-height:1.35;margin-top:3px}.flow-arrow{height:22px;display:grid;place-items:center;color:#8da5b6;font-size:19px;line-height:1}.flow-arrow:before{content:"↓"}.branch .branch-foot{text-align:center;padding:8px 9px;border-top:1px dashed #dbe4eb;background:#f7fafa;color:#677b8d;font-size:10.5px;font-weight:700}
+.merge{margin:13px auto 0;width:88%;height:35px;position:relative;border-top:2px solid #c9d9e5}.merge:before,.merge:after{content:"";position:absolute;top:-12px;height:11px;border-left:2px solid #c9d9e5}.merge:before{left:0}.merge:after{right:0}.merge .join-line{position:absolute;left:50%;top:0;height:26px;border-left:2px solid #c9d9e5}.merge .join-line:after{content:"";position:absolute;bottom:-3px;left:-4px;border:4px solid transparent;border-top-color:#9aafc0;transform:translateY(4px)}
+.central-action{display:flex;align-items:center;justify-content:center;gap:13px;width:min(450px,90%);margin:-1px auto 0;border:1px solid #b4d2e1;border-radius:9px;background:#eaf3fb;padding:10px 15px;font-size:12px;color:#35566b}.central-action strong{color:#173e65;font-size:14px}.central-action span{font-size:11px}
+.finish-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:stretch;margin-top:7px}.finish{position:relative;padding:12px 11px;border:1px solid #dce5eb;border-radius:9px;background:#fcfdff;min-height:110px}.finish:not(:last-child):after{content:"→";position:absolute;right:-10px;top:45%;z-index:2;display:grid;place-items:center;width:20px;height:20px;background:white;border:1px solid #dde6ed;border-radius:50%;font-size:14px;color:#7f9baf}.finish .t{font-size:10px;text-transform:uppercase;letter-spacing:.11em;font-weight:850;color:#728498;margin-bottom:8px}.finish .node{padding:7px 8px;font-size:12px;min-height:32px;display:flex;align-items:center;justify-content:center}.finish p{font-size:11px;color:#61768a;margin:7px 0 0;line-height:1.38}.finish .yesno{font-size:10px;color:#9b721e;font-weight:800;letter-spacing:.025em;margin-top:3px}
+.down-note{display:flex;justify-content:center;gap:10px;margin:11px 0 0}.down-note .note{border:1px solid #d6e5e1;background:#f1faf6;border-radius:8px;padding:9px 13px;font-size:11px;color:#3c675f;max-width:520px;text-align:center}.down-note b{color:#13695a}
+/* page 3 library */
+.finder{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:15px 0 12px}.searchbox{flex:1;max-width:450px;background:#f6f9fb;border:1px solid #dce5ec;border-radius:9px;display:flex;align-items:center;padding:8px 11px;color:#748a9e}.searchbox svg{flex:0 0 16px}.searchbox input{border:none;background:transparent;outline:0;flex:1;min-width:0;font-size:12px;padding-left:8px;color:#23364e}.result-counter{font-size:11px;color:#718297;font-weight:700}
+.reference-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.ref-group{border:1px solid #dce5eb;border-radius:10px;overflow:hidden;min-width:0}.ref-group h2{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;font-size:13px;background:#f2f6fa;border-bottom:1px solid #dce5eb}.ref-group h2 span{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:#7c8c9a}.ref-grid{padding:5px 10px}.ref-row{display:grid;grid-template-columns:155px 1fr;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid #edf1f5;min-height:33px}.ref-row:last-child{border:0}.ref-row p{font-size:11px;color:#52697b;line-height:1.32;margin:0}.ref-row .cmd{text-align:left;justify-content:flex-start;width:max-content;max-width:155px;font-size:10.4px;padding:4px 6px}.ref-row[hidden],.ref-group[hidden]{display:none!important}
+.reference-footer{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:12px}.mini-box{border:1px solid #dfe6ec;background:#f8fbfd;border-radius:9px;padding:10px 12px}.mini-box h3{font-size:12px;margin:0 0 6px}.mini-box p{font-size:11px;line-height:1.4;color:#617184;margin:0}.mini-box.warning{background:#fff8eb;border-color:#f1e4c9}.mini-box.warning h3{color:#9a681c}.mini-box.warning p{color:#816b4a}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);z-index:200;background:#152c42;color:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 12px 30px #0a20303f;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){.appbar{padding:11px 18px}.brand small{display:none}.page{padding:30px;min-height:unset}.footer{position:static;margin-top:20px}.command-row{grid-template-columns:1fr;gap:5px}.core-foot{min-height:65px}.ref-row{grid-template-columns:135px 1fr}.ref-row .cmd{font-size:10px}.branch-title{min-height:93px}}
+@media(max-width:720px){body{font-size:14px}.appbar{flex-wrap:wrap}.nav{order:3;width:100%;justify-content:center}.nav button{flex:1}.tools{margin-left:auto}.brand{font-size:13px}.main{padding:10px 9px 50px}.page{padding:24px 17px;border-radius:10px}h1{font-size:30px}.core-grid,.route-list,.reference-grid,.reference-footer{grid-template-columns:1fr}.core-foot{min-height:unset}.command-row{grid-template-columns:110px 1fr}.branch-rail{grid-template-columns:1fr 1fr}.branch-body{min-height:185px}.branch-title{min-height:81px}.merge{display:none}.central-action{margin-top:16px}.finish-grid{grid-template-columns:1fr 1fr}.finish:nth-child(2):after{display:none}.finish{min-height:118px}.ref-row{grid-template-columns:155px 1fr}.footer{left:17px;right:17px}.page:before{display:none}}
+@media(max-width:420px){.tools .utility:not(.primary){display:none}.command-row{grid-template-columns:1fr}.branch-rail{gap:7px}.branch-title{padding:10px 8px}.branch-id{display:none}.branch-body{padding:8px}.node{font-size:11px;padding:8px 5px}.finish{padding:8px}.finish p{font-size:10px}.ref-row{grid-template-columns:125px 1fr}.ref-row .cmd{font-size:9.5px;max-width:123px}}
+@media print{
+@page{size:letter landscape;margin:0}
+html,body{background:#fff!important;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;color-adjust:exact}
+.appbar,.toast,.print-hide{display:none!important}.main{padding:0;margin:0}.page,.page.active{display:block!important;width:11in;height:8.5in;max-width:none;min-height:0;margin:0;border:0;box-shadow:none;border-radius:0;padding:.30in .39in .22in;overflow:hidden;page-break-after:always;break-after:page}.page:last-child{break-after:auto}.footer{position:absolute;bottom:.18in;left:.39in;right:.39in;margin:0}.page:before{display:none}
+.eyebrow{font-size:8px}h1{font-size:28px;margin:7px 0 6px}.lede{font-size:10.7px;line-height:1.38}.header-sep{margin:13px 0 11px}.section-head{margin:12px 0 8px}h2{font-size:13px}.micro{font-size:9px}
+.core-grid{gap:9px}.stack-head{padding:7px 9px!important}.stack-head small{font-size:9px!important}.command-row{min-height:0;grid-template-columns:93px 1fr;padding:7px 9px;gap:6px}.cmd{font-size:9px;padding:3px 5px}.command-row p{font-size:10px;line-height:1.27}.core-foot{padding:7px 9px;font-size:8.7px;min-height:0}.route-list{gap:8px}.route{padding:9px 10px}.route-top{margin-bottom:5px}.route h3{font-size:10px}.route .steps{font-size:9.8px}.route p{font-size:9px;margin-top:4px}.callout{padding:7px 10px}.callout strong{font-size:10px}.callout p{font-size:9.3px}.footer{font-size:8px;padding-top:7px}
+.diagram-intro{margin-bottom:6px}.diagram-intro h1{font-size:28px}.diagram-kicker{font-size:9px;margin:8px 0 6px}.branch-rail{gap:8px}.branch-title{min-height:61px;padding:8px}.branch-id{width:23px;flex-basis:23px;height:23px;font-size:10px}.branch-title h3{font-size:11px}.branch-title p{font-size:9px}.branch-body{min-height:133px;padding:7px}.flow-arrow{height:15px;font-size:14px}.node{padding:6px;font-size:10.5px}.node small{font-size:8.4px}.branch .branch-foot{padding:5px 7px;font-size:8.5px}.merge{height:22px;margin-top:8px}.merge .join-line{height:17px}.central-action{padding:7px}.central-action strong{font-size:11px}.central-action span{font-size:9px}.finish-grid{gap:8px;margin-top:6px}.finish{padding:8px;min-height:92px}.finish .t{font-size:8px;margin-bottom:5px}.finish .node{min-height:25px;font-size:10px;padding:4px}.finish p{font-size:9px;margin-top:5px}.finish .yesno{font-size:8px}.down-note{margin-top:7px}.down-note .note{font-size:9px;padding:6px}
+.finder{display:none}.reference-grid{gap:9px}.ref-group h2{font-size:11px;padding:7px 9px}.ref-grid{padding:2px 9px}.ref-row{grid-template-columns:133px 1fr;gap:4px;padding:4px 0;min-height:0}.ref-row p{font-size:9px;line-height:1.25}.ref-row .cmd{font-size:8.8px;padding:3px 4px}.reference-footer{gap:9px;margin-top:10px}.mini-box{padding:8px 9px}.mini-box h3{font-size:10px;margin-bottom:4px}.mini-box p{font-size:9px}
+}
+
+@media print{
+ .lede{font-size:12px;line-height:1.46}
+ .section-head{margin:16px 0 10px}
+ .core-grid{gap:10px}
+ .stack .stack-head{padding:9px 11px!important}
+ .command-row{padding:10px 10px;grid-template-columns:96px 1fr}
+ .command-row p{font-size:11.1px;line-height:1.36}
+ .command-row .cmd{font-size:9.7px}
+ .core-foot{font-size:9.8px;padding:9px 10px}
+ .route{padding:11px 12px}
+ .route h3{font-size:11px}.route .steps{font-size:10.5px}.route p{font-size:9.8px}
+ .callout{padding:10px 12px}.callout strong{font-size:10.7px}.callout p{font-size:10.2px}
+ .branch-title{min-height:70px;padding:10px}.branch-title h3{font-size:12px}.branch-title p{font-size:10px}
+ .branch-body{min-height:158px;padding:9px}.flow-arrow{height:19px}
+ .node{font-size:11px;padding:8px}.node small{font-size:9.3px}
+ .branch .branch-foot{padding:6px 8px;font-size:9px}
+ .merge{height:25px;margin-top:9px}.merge .join-line{height:18px}
+ .central-action{padding:9px}.central-action strong{font-size:12px}.central-action span{font-size:10px}
+ .finish{padding:10px;min-height:111px}.finish .t{font-size:8.9px}.finish p{font-size:9.8px}.finish .yesno{font-size:9px}.finish .node{font-size:10.7px;padding:6px}.down-note .note{font-size:9.8px;padding:9px}
+ .ref-group h2{font-size:12px;padding:9px 11px}.ref-row{padding:6px 0;grid-template-columns:140px 1fr}.ref-row p{font-size:10.3px}.ref-row .cmd{font-size:9.7px;padding:4px 5px}
+ .mini-box{padding:11px}.mini-box h3{font-size:11px}.mini-box p{font-size:10px}
+ .ref-row[hidden]{display:grid!important}.ref-group[hidden]{display:block!important}
+}
+</style>
+</head>
+<body>
+<header class="appbar print-hide">
+ <div class="brand"><div class="brandmark">g</div> gstack <small>/ FIELD GUIDE</small></div>
+ <nav class="nav" aria-label="Cheat sheet pages"><button type="button" data-page="1" aria-current="page">01 · Essentials</button><button type="button" data-page="2">02 · Decision map</button><button type="button" data-page="3">03 · More tools</button></nav>
+ <div class="tools"><button type="button" class="utility" id="nextPage" title="Go to next page">Next ↗</button><button type="button" class="utility primary" id="printPage">Print all 3 pages</button></div>
+</header>
+<main class="main">
+<section class="page active" id="page-1" aria-labelledby="title-1">
+ <div class="eyebrow"><span class="bar"></span> 01 / GET ORIENTED <span class="flag core">Start here</span></div>
+ <h1 id="title-1">You don't need every command.</h1>
+ <p class="lede">For most personal coding work, learn <strong>seven commands</strong>. Pick your starting point, write the code, use checks when they add value, and ship only when you want a pull request. <strong>gstack is a toolbox, not a mandatory checklist.</strong></p>
+ <div class="header-sep"></div>
+ <div class="section-head"><h2>The seven that matter most</h2><span class="micro print-hide">Click a command to copy it · each column is a different stage</span></div>
+ <div class="core-grid">
+  <article class="stack think">
+   <div class="stack-head"><small>01 · Decide &amp; plan</small><span class="flag core">Before code</span></div>
+   <div class="command-row"><button class="cmd" data-copy="/office-hours">/office-hours</button><p><b>Idea is fuzzy?</b> Clarify the actual problem, compare approaches, and get a design direction.</p></div>
+   <div class="command-row"><button class="cmd" data-copy="/autoplan">/autoplan</button><p><b>Plan is consequential?</b> Check scope, design / DX where relevant, architecture, edge cases and tests.</p></div>
+   <div class="core-foot"><b>Skip both</b> when the change is obvious and well scoped.</div>
+  </article>
+  <article class="stack check">
+   <div class="stack-head"><small>02 · Validate the work</small><span class="flag optional">As needed</span></div>
+   <div class="command-row"><button class="cmd" data-copy="/verify">/verify</button><p><b>Want fast feedback?</b> Run project checks and relevant tests while you build.</p></div>
+   <div class="command-row"><button class="cmd" data-copy="/review">/review</button><p><b>Worried about hidden bugs?</b> Audit the actual diff and nearby failure paths.</p></div>
+   <div class="command-row"><button class="cmd" data-copy="/qa">/qa</button><p><b>Need to prove behavior?</b> Exercise the running UI, API, CLI, jobs or webhooks; fix reproduced issues.</p></div>
+   <div class="core-foot"><b>Use selectively:</b> focused checks now, not three full passes by default.</div>
+  </article>
+  <article class="stack deliver">
+   <div class="stack-head"><small>03 · Publish &amp; deploy</small><span class="flag release">When ready</span></div>
+   <div class="command-row"><button class="cmd" data-copy="/ship">/ship</button><p><b>Ready for a PR?</b> Final tests, bounded exploration, review, documentation check, push and PR.</p></div>
+   <div class="command-row"><button class="cmd" data-copy="/land-and-deploy">/land-and-deploy</button><p><b>Approved PR going live?</b> Merge, wait for deployment and verify production after approval.</p></div>
+   <div class="core-foot"><b>Only working locally?</b> Stop after verification. <code>/ship</code> is not a generic “done” button.</div>
+  </article>
+ </div>
+ <div class="section-head"><h2>Copy a route instead of building a process</h2><span class="micro">Start wherever the work actually is</span></div>
+ <div class="route-list">
+  <div class="route"><div class="route-top"><span class="num">A</span><h3>Small fix / cleanup</h3></div><div class="steps">Fix <span class="arrow">→</span> <span>/verify</span> <span class="arrow">→</span> /ship</div><p>If opening a PR; add /qa only for behavior that needs exercising.</p></div>
+  <div class="route"><div class="route-top"><span class="num">B</span><h3>New feature</h3></div><div class="steps">/office-hours* <span class="arrow">→</span> /autoplan* <span class="arrow">→</span> Build <span class="arrow">→</span> /qa <span class="arrow">→</span> /ship</div><p>*Use planning only when the idea is unclear or the plan carries risk.</p></div>
+  <div class="route"><div class="route-top"><span class="num">C</span><h3>Already wrote the code</h3></div><div class="steps">/verify <span class="arrow">→</span> /review* <span class="arrow">→</span> /qa* <span class="arrow">→</span> /ship</div><p>*Optional early depth; /ship already does its own final checks and review.</p></div>
+ </div>
+ <div style="margin-top:12px" class="callout"><div style="font-size:16px;color:#36758a;font-weight:900">i</div><div><strong>The overlap that makes gstack feel bigger than it is</strong><p><code>/verify</code> is an early check loop. <code>/review</code> is an early risk audit. <code>/qa</code> tests actual behavior in depth. <code>/ship</code> performs its own final gates and creates the PR. They are <em>not</em> four mandatory consecutive steps.</p></div></div>
+ <footer class="footer"><span>Source: <a href="https://github.com/garrytan/gstack" target="_blank" rel="noopener noreferrer">Official gstack README</a> · <a href="https://github.com/garrytan/gstack/blob/main/docs/skills.md" target="_blank" rel="noopener noreferrer">Skill reference</a> · Checked 07 Nov 2026</span><span class="page-no">GSTACK FIELD GUIDE · 01 / 03</span></footer>
+</section>
+<section class="page" id="page-2" aria-labelledby="title-2">
+ <div class="eyebrow"><span class="bar"></span> 02 / THE VISUAL ROUTE <span class="flag core">Decision map</span></div>
+ <div class="diagram-intro"><h1 id="title-2">Where should I start?</h1><p class="lede">Choose <strong>one starting lane</strong>. All four lead to implementation. After coding, take only the checks that match the risk, then decide whether you need a PR.</p></div>
+ <div class="diagram-kicker">Step 1 · Find your starting lane</div>
+ <div class="branch-rail" aria-label="Four entry paths for gstack">
+  <article class="branch">
+   <div class="branch-title"><span class="branch-id">A</span><div><h3>Vague idea</h3><p>“I know the pain, not the right feature.”</p></div></div>
+   <div class="branch-body"><div class="node feature"><button class="cmd" data-copy="/office-hours">/office-hours</button><small>Clarify the problem</small></div><div class="flow-arrow"></div><div class="node simple"><button class="cmd" data-copy="/autoplan">/autoplan</button><small>If the resulting plan is substantial</small></div></div>
+   <div class="branch-foot">Define before building</div>
+  </article>
+  <article class="branch">
+   <div class="branch-title"><span class="branch-id">B</span><div><h3>Clear feature</h3><p>“I know the goal and acceptance criteria.”</p></div></div>
+   <div class="branch-body"><div class="node simple">Is the approach risky?<small>Architecture, scope or edge cases unclear?</small></div><div class="flow-arrow"></div><div class="node teal"><button class="cmd" data-copy="/autoplan">/autoplan</button><small>Only if yes; otherwise start coding</small></div></div>
+   <div class="branch-foot">Don't re-plan trivial work</div>
+  </article>
+  <article class="branch">
+   <div class="branch-title"><span class="branch-id">C</span><div><h3>Bug / regression</h3><p>“Something used to work, now it doesn't.”</p></div></div>
+   <div class="branch-body"><div class="node fix">Reproduce the failure<small>Check the cause once</small></div><div class="flow-arrow"></div><div class="node simple">Fix root cause<small>If unclear, first write a failing regression test</small></div></div>
+   <div class="branch-foot">No separate debugger skill needed</div>
+  </article>
+  <article class="branch">
+   <div class="branch-title"><span class="branch-id">D</span><div><h3>Already coding</h3><p>“The implementation is underway or done.”</p></div></div>
+   <div class="branch-body"><div class="node teal">Continue the work<small>No extra planning commands required</small></div><div class="flow-arrow"></div><div class="node simple">Finish the changed scope<small>Then enter validation below</small></div></div>
+   <div class="branch-foot">Join at the check stage</div>
+  </article>
+ </div>
+ <div class="merge" aria-hidden="true"><i class="join-line"></i></div>
+ <div class="central-action"><strong>BUILD / FIX THE CODE</strong><span>· Follow your own repo's existing implementation process</span></div>
+ <div class="diagram-kicker">Step 2 · Choose the checks, not a ritual</div>
+ <div class="finish-grid" aria-label="After implementation decision flow">
+  <article class="finish"><div class="t">01 · Need fast feedback?</div><div class="node teal"><button class="cmd" data-copy="/verify">/verify</button></div><p>Runs existing checks + relevant tests. Useful during iteration.</p><div class="yesno">NO → Skip to the next question</div></article>
+  <article class="finish"><div class="t">02 · Hidden defect risk?</div><div class="node teal"><button class="cmd" data-copy="/review">/review</button></div><p>Audit the diff early. Especially useful on risky or shared code.</p><div class="yesno">NO → Don't duplicate the final audit</div></article>
+  <article class="finish"><div class="t">03 · Behavior to exercise?</div><div class="node teal"><button class="cmd" data-copy="/qa">/qa</button></div><p>Run a user flow or functional probe. <button class="cmd" data-copy="/qa-only">/qa-only</button> reports without repairs.</p><div class="yesno">NO → Skip deep QA</div></article>
+  <article class="finish"><div class="t">04 · Need a PR?</div><div class="node"><button class="cmd dark" data-copy="/ship">/ship</button></div><p>Final checks + review, push and PR. If local-only, stop when checked.</p><div class="yesno">AFTER PR APPROVAL → Deploy below</div></article>
+ </div>
+ <div class="down-note"><div class="note">Approved PR + configured deployment? <b><button class="cmd" data-copy="/land-and-deploy">/land-and-deploy</button></b> merges, deploys and verifies. One-time setup: <button class="cmd" data-copy="/setup-deploy">/setup-deploy</button>.</div></div>
+ <footer class="footer"><span>Principle: each extra command needs a reason · <a href="https://github.com/garrytan/gstack/blob/main/docs/skills.md" target="_blank" rel="noopener noreferrer">See official workflow details</a></span><span class="page-no">GSTACK FIELD GUIDE · 02 / 03</span></footer>
+</section>
+<section class="page" id="page-3" aria-labelledby="title-3">
+ <div class="eyebrow"><span class="bar"></span> 03 / SELECTIVE REFERENCE <span class="flag optional">Only when triggered</span></div>
+ <h1 id="title-3">Everything else is situational.</h1>
+ <p class="lede">Don't memorize the catalog. Find the <strong>problem you actually have</strong>, then use the specialist command once. The items below are useful alternatives, not extra required stages.</p>
+ <div class="finder print-hide"><label class="searchbox"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cmdSearch" type="search" placeholder="Find a skill: docs, design, security, context..." aria-label="Search specialist skills" /></label><span class="result-counter" id="counter">Showing 22 specialist commands</span></div>
+ <div class="reference-grid" id="referenceGrid">
+  <article class="ref-group"><h2>Plan and decide <span>Before code</span></h2><div class="ref-grid">
+   <div class="ref-row"><button class="cmd" data-copy="/spec">/spec</button><p>Need a durable, backlog-ready GitHub issue or executable spec.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/plan-ceo-review">/plan-ceo-review</button><p>Want a focused challenge to product scope or priorities.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/plan-design-review">/plan-design-review</button><p>Need UI flows, states and accessibility reviewed <i>before</i> code.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/plan-devex-review">/plan-devex-review</button><p>Designing an API, SDK or CLI? Review onboarding friction first.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/plan-tune">/plan-tune</button><p>Too many planning questions? Tune when they get asked.</p></div>
+  </div></article>
+  <article class="ref-group"><h2>UI and user experience <span>Design surface</span></h2><div class="ref-grid">
+   <div class="ref-row"><button class="cmd" data-copy="/design-consultation">/design-consultation</button><p>Need a visual direction or design system from scratch.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/design-shotgun">/design-shotgun</button><p>Compare multiple visual options before selecting one.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/design-review">/design-review</button><p>Audit and improve a UI that already runs.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/devex-review">/devex-review</button><p>Audit actual API / CLI onboarding and error behavior.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/browse">/browse</button><p>Need the agent to navigate and inspect a real page.</p></div>
+  </div></article>
+  <article class="ref-group"><h2>Test and assess risk <span>When stakes rise</span></h2><div class="ref-grid">
+   <div class="ref-row"><button class="cmd" data-copy="/qa-only">/qa-only</button><p>Need a behavior report without changing product code or tests.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/health">/health</button><p>Want a broad code health snapshot and trend.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/cso">/cso</button><p>Security assessment for sensitive or exposed functionality.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/test-audit">/test-audit</button><p>Existing tests are slow, fragile, duplicate or low value.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/benchmark">/benchmark</button><p>Need evidence of a browser performance regression.</p></div>
+  </div></article>
+  <article class="ref-group"><h2>Release and stay organized <span>When needed</span></h2><div class="ref-grid">
+   <div class="ref-row"><button class="cmd" data-copy="/setup-deploy">/setup-deploy</button><p>One-time deployment configuration before automatic merge/deploy.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/canary">/canary</button><p>Check the running production site after deployment.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/document-generate">/document-generate</button><p>Create feature documentation missing from the project.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/context-save">/context-save</button><p>Pause a long task and preserve a handoff.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/context-restore">/context-restore</button><p>Resume the saved work in a new session.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/learn">/learn</button><p>Inspect and clean up project-specific learned patterns.</p></div>
+   <div class="ref-row"><button class="cmd" data-copy="/gstack-upgrade">/gstack-upgrade</button><p>Refresh an installation that is behind current command docs.</p></div>
+  </div></article>
+ </div>
+ <div class="reference-footer">
+  <div class="mini-box warning"><h3>Retired — don't look for these</h3><p><b>/plan-eng-review</b> was cut on Nov 6, 2026; use <b>/autoplan</b>. <b>/investigate</b> was cut on Nov 7, 2026; reproduce, isolate and fix the bug directly.</p></div>
+  <div class="mini-box"><h3>Don't confuse overlapping tools</h3><p><b>Plan-design-review</b> checks a design <em>before</em> code; <b>design-review</b> checks the live UI <em>after</em> code. <b>/spec</b> creates a reusable issue; <b>/autoplan</b> scrutinizes a plan.</p></div>
+ </div>
+ <footer class="footer"><span>Selective reference · <a href="https://github.com/garrytan/gstack/blob/main/docs/skills.md" target="_blank" rel="noopener noreferrer">Official gstack skill deep dives</a> · Installed commands may vary by version and host</span><span class="page-no">GSTACK FIELD GUIDE · 03 / 03</span></footer>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+  const pages=[...document.querySelectorAll('.page')];
+  const nav=[...document.querySelectorAll('.nav [data-page]')];
+  const toast=document.getElementById('toast'); let toastTimer;
+  const select=(p,scroll=true)=>{let n=Math.max(1,Math.min(3,Number(p)||1));pages.forEach((el,i)=>el.classList.toggle('active',i===n-1));nav.forEach(el=>el.setAttribute('aria-current',Number(el.dataset.page)===n?'page':'false'));document.getElementById('nextPage').textContent=n===3?'Back to 01 ↗':'Next ↗';history.replaceState(null,'','#page-'+n);if(scroll)window.scrollTo({top:0,behavior:'smooth'});};
+  nav.forEach(el=>el.addEventListener('click',()=>select(el.dataset.page)));
+  document.getElementById('nextPage').addEventListener('click',()=>{let n=pages.findIndex(el=>el.classList.contains('active'))+1;select(n===3?1:n+1)});
+  document.getElementById('printPage').addEventListener('click',()=>window.print());
+  const say=s=>{toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1800)};
+  document.addEventListener('click',async e=>{const btn=e.target.closest('[data-copy]');if(!btn)return;const v=btn.dataset.copy;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(v)}else{const node=document.createElement('textarea');node.value=v;node.style.cssText='position:fixed;opacity:0';document.body.append(node);node.select();if(!document.execCommand('copy'))throw Error('Cannot copy');node.remove()}say(v+' copied')}catch(err){say('Select and copy '+v+' manually')}});
+  const search=document.getElementById('cmdSearch');const rows=[...document.querySelectorAll('.ref-row')];const groups=[...document.querySelectorAll('.ref-group')];
+  search.addEventListener('input',()=>{let q=search.value.trim().toLowerCase(),count=0;rows.forEach(row=>{let found=row.textContent.toLowerCase().includes(q);row.hidden=!found;count+=+found});groups.forEach(g=>g.hidden=![...g.querySelectorAll('.ref-row')].some(r=>!r.hidden));document.getElementById('counter').textContent='Showing '+count+' specialist command'+(count===1?'':'s')});
+  window.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){let n=pages.findIndex(x=>x.classList.contains('active'))+1;select(n+(e.key==='ArrowRight'?1:-1))}});
+  const hash=location.hash.match(/page-([1-3])/);if(hash)select(hash[1],false);
+})();
+</script>
+</body>
+</html>
