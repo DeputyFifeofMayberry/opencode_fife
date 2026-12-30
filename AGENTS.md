@@ -85,7 +85,7 @@ Branch names: at most three short words, hyphen-separated, no slashes or type pr
 ## Git Safety
 
 - Never force-push, rewrite published history, run destructive `git reset`/`git clean`, or discard others' work. Unclear Git state or possible data loss → stop, identify what must be resolved first.
-- Explicit approval before pushing to a remote, opening a PR, or creating a tag/release.
+- When a task is complete, its diff needs no more work and its checks pass, push it to `origin` without asking. Explicit approval before opening a PR or creating a tag/release.
 
 ## Commits and PR Titles
 
